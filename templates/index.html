@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZKP Phishing Detector | Secure Verifiable AI</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap">
+    <style>
+        :root {
+            --bg: #0a0c10;
+            --card: rgba(22, 27, 34, 0.8);
+            --border: rgba(48, 54, 61, 0.7);
+            --text: #e6edf3;
+            --text-dim: #8b949e;
+            --accent: #58a6ff;
+            --accent-glow: rgba(88, 166, 255, 0.3);
+            --phishing: #ff7b72;
+            --phishing-glow: rgba(255, 123, 114, 0.3);
+            --legit: #3fb950;
+            --legit-glow: rgba(63, 185, 80, 0.3);
+            --warning: #d29922;
+            --glass: blur(10px);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes pulse { 0% { box-shadow: 0 0 0 0 var(--accent-glow); } 70% { box-shadow: 0 0 0 10px rgba(88, 166, 255, 0); } 100% { box-shadow: 0 0 0 0 rgba(88, 166, 255, 0); } }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(circle at 20% 20%, rgba(88, 166, 255, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 80% 80%, rgba(63, 185, 80, 0.05) 0%, transparent 40%);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%;
+            padding: 3rem 0;
+            text-align: center;
+            backdrop-filter: var(--glass);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 3rem;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        h1 { 
+            margin: 0; 
+            font-size: 2.5rem; 
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, var(--accent));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -1px;
+        }
+
+        .subtitle { 
+            color: var(--text-dim);
+            font-size: 1rem; 
+            margin-top: 0.75rem; 
+            font-weight: 300;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 95%;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            padding-bottom: 5rem;
+            animation: fadeIn 1s ease-out 0.2s backwards;
+        }
+
+        .card {
+            background: var(--card);
+            backdrop-filter: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        }
+
+        .tabs { 
+            display: flex; 
+            gap: 0.75rem; 
+            margin-bottom: 2rem;
+            background: rgba(0,0,0,0.3);
+            padding: 0.4rem;
+            border-radius: 12px;
+            width: fit-content;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-dim);
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+
+        .tab-btn.active {
+            background: var(--accent);
+            color: #fff;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        textarea, input[type="text"] {
+            width: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid var(--border);
+            color: #fff;
+            padding: 1.2rem;
+            border-radius: 12px;
+            font-family: inherit;
+            font-size: 1.05rem;
+            box-sizing: border-box;
+            margin-bottom: 2rem;
+            transition: all 0.3s;
+        }
+
+        textarea:focus, input[type="text"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        textarea { min-height: 150px; }
+
+        .btn-main {
+            width: 100%;
+            background: linear-gradient(135deg, #238636 0%, #2ea043 100%);
+            color: #fff;
+            padding: 1.2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(35, 134, 54, 0.3);
+        }
+
+        .btn-main:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(35, 134, 54, 0.4);
+        }
+
+        .btn-main:active { transform: translateY(0); }
+        .btn-main:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        .zkp-status-box {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1.5rem;
+            font-size: 0.85rem;
+            margin-top: 1.5rem;
+            padding: 1.2rem;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border: 1px solid var(--border);
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--text-dim);
+            font-weight: 500;
+        }
+
+        .dot { width: 10px; height: 10px; border-radius: 50%; }
+        .dot.active { background: var(--legit); box-shadow: 0 0 10px var(--legit); }
+        .dot.inactive { background: var(--phishing); box-shadow: 0 0 8px var(--phishing); opacity: 0.6; }
+
+        #results { 
+            display: none; 
+            margin-top: 3rem; 
+            animation: fadeIn 0.6s ease-out;
+            border-top: 4px solid var(--accent);
+        }
+
+        .result-header { 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .badge {
+            padding: 0.5rem 1rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .badge::before {
+            content: '';
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge.phishing { 
+            background: var(--phishing-glow); 
+            color: var(--phishing); 
+            border: 1px solid var(--phishing); 
+        }
+
+        .badge.legit { 
+            background: var(--legit-glow); 
+            color: var(--legit); 
+            border: 1px solid var(--legit); 
+        }
+
+        .prob-bar {
+            height: 14px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 100px;
+            margin: 2rem 0 1rem 0;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .prob-fill { 
+            height: 100%; 
+            transition: width 1.5s cubic-bezier(0.34, 1.56, 0.64, 1); 
+            width: 0%;
+        }
+
+        .commitment-card {
+            font-family: 'Fira Code', monospace;
+            background: rgba(0,0,0,0.5);
+            padding: 1.2rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            word-break: break-all;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+            color: var(--accent);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .commitment-card::after {
+            content: 'SECURE HASH';
+            position: absolute;
+            top: 5px;
+            right: 10px;
+            font-size: 0.6rem;
+            opacity: 0.4;
+            color: var(--text);
+        }
+
+        .loading { 
+            display: none; 
+            text-align: center; 
+            padding: 3rem;
+            background: var(--card);
+            border-radius: 20px;
+            margin-top: 2rem;
+        }
+        
+        .loader-icon {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            animation: pulse 2s infinite;
+            display: inline-block;
+        }
+
+        footer {
+            padding: 4rem 0;
+            color: var(--text-dim);
+            font-size: 0.85rem;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>ZKP Phishing Detector</h1>
+        <div class="subtitle">Secure Verifiable Deep Learning Module · Group 8 · SRM University AP</div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <div class="tabs">
+                <button id="btn-url" class="tab-btn active" onclick="setTab('url')">URL Analysis</button>
+                <button id="btn-website" class="tab-btn" onclick="setTab('website')">In-Depth HTML</button>
+                <button id="btn-email" class="tab-btn" onclick="setTab('email')">Email Context</button>
+            </div>
+
+            <div id="url-input" class="input-group">
+                <label for="url-field">Target URL</label>
+                <input type="text" id="url-field" placeholder="https://secure-login-v2.xyz/verify-account">
+            </div>
+            
+            <div id="website-input" class="input-group" style="display:none">
+                <label for="html-field">Page Source HTML</label>
+                <textarea id="html-field" placeholder="<html>...</html>"></textarea>
+            </div>
+
+            <div id="email-input" class="input-group" style="display:none">
+                <label for="email-field">Email Body Content</label>
+                <textarea id="email-field" placeholder="Dear user, your account has been flagged..."></textarea>
+            </div>
+
+            <button class="btn-main" onclick="analyze()" id="analyze-btn">Initialize Verifiable Inference</button>
+
+            <div class="zkp-status-box" id="status-panel">
+                <div class="status-pill">
+                    <div class="dot {{ 'active' if zkp_status['url'] else 'inactive' }}"></div> 
+                    <span>URL SLM Circuit</span>
+                </div>
+                <div class="status-pill">
+                    <div class="dot {{ 'active' if zkp_status['website'] else 'inactive' }}"></div> 
+                    <span>HTML SLM Circuit</span>
+                </div>
+                <div class="status-pill">
+                    <div class="dot {{ 'active' if zkp_status['email'] else 'inactive' }}"></div> 
+                    <span>NLP SLM Circuit</span>
+                </div>
+                <button style="margin-left:auto; background:rgba(88, 166, 255, 0.1); border:1px solid var(--accent); color:var(--accent); padding: 0.4rem 0.8rem; border-radius: 6px; cursor:pointer; font-size:0.75rem; font-weight:600;" onclick="triggerSetup()">Sync Global SRS & Setup</button>
+            </div>
+        </div>
+
+        <div class="loading" id="loader">
+            <div class="loader-icon">🛡️</div>
+            <div class="spinner"></div>
+            <p style="font-weight: 600; margin-top: 1rem;">Generating zero-knowledge proof for inference...</p>
+        </div>
+
+        <div class="card" id="results">
+            <div class="result-header">
+                <div>
+                    <h2 style="margin:0 0 0.2rem 0; font-size: 2.2rem; font-weight: 800;" id="res-label">LEGITIMATE</h2>
+                    <span id="res-type" style="color: var(--text-dim); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px;">URL SECURE_LAYER_1</span>
+                </div>
+                <div id="res-badge" class="badge legit">ZKP VALIDATED</div>
+            </div>
+
+            <div class="prob-bar">
+                <div class="prob-fill" id="res-prob-bar"></div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <p style="margin:0; font-size:1.1rem; color: var(--text-dim)">Aggregated Risk Score:</p>
+                <p style="margin:0; font-size:1.3rem; font-weight: 800; color: #fff;" id="res-prob-text">24.5%</p>
+            </div>
+
+            <div style="margin-top:3rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+                <h3 style="font-size:0.85rem; margin-bottom:1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim)">Verifiable Witness Commitment</h3>
+                <div class="commitment-card" id="res-commitment">
+                    f6a8b...9c2d1
+                </div>
+                <p style="margin-top: 1rem; font-size:0.8rem; color: var(--text-dim); line-height: 1.5;">This commitment is a cryptographic link between the input features and the generated ZKP. Any alteration to the input data will result in a validation failure.</p>
+            </div>
+        </div>
+
+        <footer>
+            Built with EZKL & PyTorch · Project-Based Learning Initiative 2026
+        </footer>
+    </div>
+
+    <script>
+        let currentTab = 'url';
+
+        function setTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + tab).classList.add('active');
+            
+            document.getElementById('url-input').style.display = tab === 'url' ? 'block' : 'none';
+            document.getElementById('website-input').style.display = tab === 'website' ? 'block' : 'none';
+            document.getElementById('email-input').style.display = tab === 'email' ? 'block' : 'none';
+        }
+
+        async function analyze() {
+            const contentMap = {
+                'url': document.getElementById('url-field').value,
+                'website': document.getElementById('html-field').value,
+                'email': document.getElementById('email-field').value
+            };
+
+            const content = contentMap[currentTab];
+            if (!content) return alert("Please provide input data to analyze.");
+
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            document.getElementById('analyze-btn').disabled = true;
+
+            try {
+                const response = await fetch('/api/detect', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({type: currentTab, content: content})
+                });
+                
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+
+                setTimeout(() => {
+                    showResults(data);
+                    document.getElementById('loader').style.display = 'none';
+                    document.getElementById('analyze-btn').disabled = false;
+                }, 800); // UI delay for feel
+
+            } catch (e) {
+                alert("Extraction/Inference error: " + e.message);
+                document.getElementById('loader').style.display = 'none';
+                document.getElementById('analyze-btn').disabled = false;
+            }
+        }
+
+        function showResults(data) {
+            const resDiv = document.getElementById('results');
+            resDiv.style.display = 'block';
+            
+            const label = document.getElementById('res-label');
+            label.innerText = data.label.toUpperCase();
+            
+            const isPhish = data.label.toLowerCase() === 'phishing';
+            label.style.color = isPhish ? 'var(--phishing)' : 'var(--legit)';
+
+            document.getElementById('res-type').innerText = data.type + "_verified_layer";
+            
+            const badge = document.getElementById('res-badge');
+            badge.innerText = data.proof_valid ? "ZKP VALIDATED" : "INFERENCE COMPLETE";
+            badge.className = "badge " + (isPhish ? 'phishing' : 'legit');
+
+            const probText = data.probability;
+            const probNum = parseFloat(probText);
+            document.getElementById('res-prob-text').innerText = probText;
+            
+            const bar = document.getElementById('res-prob-bar');
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = probText;
+                bar.style.backgroundColor = isPhish ? 'var(--phishing)' : 'var(--legit)';
+                bar.style.boxShadow = isPhish ? '0 0 15px var(--phishing-glow)' : '0 0 15px var(--legit-glow)';
+            }, 50);
+
+            document.getElementById('res-commitment').innerText = data.commitment || "NOT_GENERATED";
+        }
+
+        async function triggerSetup() {
+            if(!confirm("ZKP Circuit Compilation and SRS generation is compute-intensive (~3 mins). Continue?")) return;
+            
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('loader').querySelector('p').innerText = "Compiling ZK Circuits and Generating Keys...";
+            
+            try {
+                const r = await fetch('/api/setup_zkp', {method: 'POST'});
+                const d = await r.json();
+                if (d.error) throw new Error(d.error);
+                alert("Success: " + d.message);
+                location.reload();
+            } catch (e) {
+                alert("Setup Error: " + e.message);
+            } finally {
+                document.getElementById('loader').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
+>

@@ -1,0 +1,66 @@
+{
+  "feature_extraction": {
+    "url_feat_ms": [
+      0.0264,
+      0.0161
+    ],
+    "website_feat_ms": [
+      0.6365,
+      0.3756
+    ],
+    "email_tfidf_ms": [
+      0.4671,
+      0.1277
+    ]
+  },
+  "sklearn_inference": {
+    "url_infer_ms": [
+      13.523,
+      1.157
+    ],
+    "website_infer_ms": [
+      13.258,
+      0.856
+    ],
+    "email_infer_ms": [
+      0.1145,
+      0.0341
+    ]
+  },
+  "commitment": {
+    "url_commit_ms": [
+      0.0042,
+      0.0044
+    ],
+    "website_commit_ms": [
+      0.0035,
+      0.0013
+    ],
+    "email_commit_ms": [
+      0.055,
+      0.018
+    ]
+  },
+  "surrogate": {
+    "surrogate_train_ms": {
+      "url": 2892.1,
+      "website": 337.2,
+      "email": 608.9
+    },
+    "surrogate_infer_ms": {
+      "url": [
+        0.115,
+        0.038
+      ],
+      "website": [
+        0.1717,
+        0.1604
+      ],
+      "email": [
+        0.1674,
+        0.0551
+      ]
+    },
+    "surrogate_accuracy_pct": 74.5
+  }
+}
