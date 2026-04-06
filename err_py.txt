@@ -1,0 +1,58 @@
+W0406 18:59:30.510000 21864 site-packages\torch\onnx\_internal\exporter\_compat.py:133] Setting ONNX exporter to use operator set version 18 because the requested opset_version 15 is a lower version than we have implementations for. Automatic version conversion will be performed, which may not be successful at converting to the requested version. If version conversion is unsuccessful, the opset version of the exported model will be kept at 18. Please consider setting opset_version >=18 to leverage latest ONNX features
+W0406 18:59:32.299000 21864 site-packages\torch\onnx\_internal\exporter\_registration.py:110] torchvision is not installed. Skipping torchvision::nms
+W0406 18:59:32.301000 21864 site-packages\torch\onnx\_internal\exporter\_registration.py:110] torchvision is not installed. Skipping torchvision::roi_align
+W0406 18:59:32.302000 21864 site-packages\torch\onnx\_internal\exporter\_registration.py:110] torchvision is not installed. Skipping torchvision::roi_pool
+Traceback (most recent call last):
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 143, in <module>
+    setup_worker(args.name, args.dim)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 69, in setup_worker
+    _create_onnx_manually(in_dim, model_path)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 38, in _create_onnx_manually
+    torch.onnx.export(
+    ~~~~~~~~~~~~~~~~~^
+        model,
+        ^^^^^^
+    ...<6 lines>...
+        output_names=['output']
+        ^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\__init__.py", line 291, in export
+    return _compat.export_compat(
+           ~~~~~~~~~~~~~~~~~~~~~^
+        model,
+        ^^^^^^
+    ...<18 lines>...
+        artifacts_dir=artifacts_dir,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\_internal\exporter\_compat.py", line 161, in export_compat
+    onnx_program = _core.export(
+        model,
+    ...<13 lines>...
+        opset_version=opset_version,
+    )
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\_internal\exporter\_flags.py", line 27, in wrapper
+    return func(*args, **kwargs)
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\_internal\exporter\_core.py", line 1376, in export
+    result = strategy(model, args, kwargs, dynamic_shapes=dynamic_shapes)
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\_internal\exporter\_capture_strategies.py", line 129, in __call__
+    self._success(model)
+    ~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\_internal\exporter\_capture_strategies.py", line 253, in _success
+    self._verbose_print(
+    ~~~~~~~~~~~~~~~~~~~^
+        f"Obtain model graph for `{model_repr}` with `torch.export.export(..., strict=False)`... \u2705"
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\site-packages\torch\onnx\_internal\exporter\_capture_strategies.py", line 31, in <lambda>
+    return lambda *args, **kwargs: print("[torch.onnx]", *args, **kwargs)
+                                   ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zaara\AppData\Local\Programs\Python\Python313\Lib\encodings\cp1252.py", line 19, in encode
+    return codecs.charmap_encode(input,self.errors,encoding_table)[0]
+           ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+UnicodeEncodeError: 'charmap' codec can't encode character '\u2705' in position 94: character maps to <undefined>

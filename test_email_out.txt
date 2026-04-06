@@ -1,0 +1,9 @@
+﻿Loading pre-trained models...
+  [OK] Loaded best_model_dataset1.pkl
+  [OK] Loaded best_model_dataset2.pkl
+  [OK] Loaded best_model_dataset3.pkl
+  URL model:     dedicated
+  Website model: dedicated
+  Email model:   dedicated
+email: Legitimate (38.22%)
+email: Phishing (55.53%)

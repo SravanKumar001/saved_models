@@ -1,0 +1,50 @@
+low scale values (<8) may impact precision
+Using 5 columns for range-check.
+
+thread '<unnamed>' (16236) panicked at src\execute.rs:75:55:
+called `Result::unwrap()` on an `Err` value: NotPresent
+stack backtrace:
+   0:     0x7ff97b2197dc - PyInit_pyo3_async_runtimes
+   1:     0x7ff97aeb8f21 - PyInit_ezkl
+   2:     0x7ff97b217a34 - PyInit_pyo3_async_runtimes
+   3:     0x7ff97b2177df - PyInit_pyo3_async_runtimes
+   4:     0x7ff97b21ec15 - PyInit_pyo3_async_runtimes
+   5:     0x7ff97b21ebbf - PyInit_pyo3_async_runtimes
+   6:     0x7ff97b22025e - PyInit_pyo3_async_runtimes
+   7:     0x7ff97c0f565d - PyInit_pyo3_async_runtimes
+   8:     0x7ff97c0f59e7 - PyInit_pyo3_async_runtimes
+   9:     0x7ff97c0af141 - PyInit_pyo3_async_runtimes
+  10:     0x7ff97c0af476 - PyInit_pyo3_async_runtimes
+  11:     0x7ff97a7a129b - PyInit_ezkl
+  12:     0x7ff97a9a5452 - PyInit_ezkl
+  13:     0x7ff97a870b9a - PyInit_ezkl
+  14:     0x7ff97acc5a01 - PyInit_ezkl
+  15:     0x7ff97a87ee30 - PyInit_ezkl
+  16:     0x7ff97acf8822 - PyInit_ezkl
+  17:     0x7ff993fbd228 - PyEval_EvalCode
+  18:     0x7ff993f62d3a - PyObject_Vectorcall
+  19:     0x7ff993f62685 - PyObject_Vectorcall
+  20:     0x7ff993f6824f - PyEval_EvalFrameDefault
+  21:     0x7ff993fbe104 - PyObject_MakeTpCall
+  22:     0x7ff993fbd022 - PyEval_EvalCode
+  23:     0x7ff993f3d979 - PyDict_ContainsString
+  24:     0x7ff993f3da84 - PyDict_ContainsString
+  25:     0x7ff99400288b - PyDict_PopString
+  26:     0x7ff994002218 - PyInterpreterConfig_AsDict
+  27:     0x7ff994002c41 - PyImport_GetMagicNumber
+  28:     0x7ff994002d3e - PyImport_GetMagicNumber
+  29:     0x7ff9940765cb - PyRun_SimpleStringFlags
+  30:     0x7ff99407691b - PyRun_SimpleStringFlags
+  31:     0x7ff994028cf4 - Py_RunMain
+  32:     0x7ff994028d4f - Py_Main
+  33:     0x7ff7f3de1230 - <unknown>
+  34:     0x7ffa4ab3e8d7 - BaseThreadInitThunk
+  35:     0x7ffa4bf0c48c - RtlUserThreadStart
+Traceback (most recent call last):
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 165, in <module>
+    setup_worker(args.name, args.dim)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 121, in setup_worker
+    ezkl.setup(compiled_path, vk_path, pk_path, srs_path)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyo3_runtime.PanicException: called `Result::unwrap()` on an `Err` value: NotPresent

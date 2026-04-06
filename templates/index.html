@@ -331,8 +331,9 @@
             </div>
 
             <div id="email-input" class="input-group" style="display:none">
-                <label for="email-field">Email Body Content</label>
+                <label for="email-field" id="email-label">Email Body Content (Sensitive Data)</label>
                 <textarea id="email-field" placeholder="Dear user, your account has been flagged..."></textarea>
+                <button class="btn-main" onclick="extractLocally()" id="extract-btn" style="background: linear-gradient(135deg, #1f6feb 0%, #388bfd 100%); margin-bottom: 1.5rem; font-size: 0.95rem;">1. Parse To Anonymous Client Array</button>
             </div>
 
             <button class="btn-main" onclick="analyze()" id="analyze-btn">Initialize Verifiable Inference</button>
@@ -403,6 +404,42 @@
             document.getElementById('url-input').style.display = tab === 'url' ? 'block' : 'none';
             document.getElementById('website-input').style.display = tab === 'website' ? 'block' : 'none';
             document.getElementById('email-input').style.display = tab === 'email' ? 'block' : 'none';
+            
+            const mainBtn = document.getElementById('analyze-btn');
+            if (tab === 'email') {
+                mainBtn.innerText = "2. Submit Anonymous Constraints to Verifier";
+            } else {
+                mainBtn.innerText = "Initialize Verifiable Inference";
+            }
+        }
+
+        async function extractLocally() {
+            const content = document.getElementById('email-field').value;
+            if (!content) return alert("Please paste an email to extract.");
+            if (content.trim().startsWith('[')) return alert("Features already extracted.");
+            
+            const ldr = document.getElementById('loader');
+            ldr.style.display = 'block';
+            ldr.querySelector('p').innerText = "Client-Side WASM Extraction Simulation...";
+            
+            try {
+                const response = await fetch('/api/extract_local', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({content: content})
+                });
+                const data = await response.json();
+                if (data.error) throw new Error(data.error);
+                
+                const formatted = JSON.stringify(data.features, null, 2);
+                document.getElementById('email-field').value = formatted;
+                document.getElementById('email-label').innerHTML = 'Extracted Numerical Features <span style="color:var(--legit); font-weight:800;">(PRIVATE: SAFE TO TRANSMIT)</span>';
+                document.getElementById('extract-btn').style.display = 'none';
+            } catch (e) {
+                alert("Client-Side Extraction error: " + e.message);
+            } finally {
+                ldr.style.display = 'none';
+            }
         }
 
         async function analyze() {

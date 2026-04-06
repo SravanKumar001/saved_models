@@ -1,0 +1,32 @@
+Runs the setup process
+
+Arguments
+---------
+model: str
+    Path to the compiled model file
+
+vk_path: str
+    Path to create the verification key file
+
+pk_path: str
+    Path to create the proving key file
+
+srs_path: str
+    Path to the SRS file
+
+witness_path: str
+    Path to the witness file
+
+disable_selector_compression: bool
+    Whether to compress the selectors or not
+
+Returns
+-------
+bool
+
+model
+vk_path
+pk_path
+srs_path
+witness_path
+disable_selector_compression

@@ -14,6 +14,10 @@ import torch.nn as nn
 import ezkl
 import urllib.request
 
+# FIX: ezkl unwrap("HOME") bug on Windows
+if "HOME" not in os.environ:
+    os.environ["HOME"] = os.path.expanduser("~")
+
 # ----------------- Model Definition (Must match exact architecture) -----------------
 class _SurrogateNet(nn.Module):
     def __init__(self, in_dim: int, out_dim: int = 1):
@@ -118,7 +122,12 @@ def setup_worker(name, in_dim):
     
     # 6. Setup (Keys)
     print(f"[{name}] SNARK Setup (Keygen)...")
-    ezkl.setup(compiled_path, vk_path, pk_path, srs_path)
+    ezkl.setup(
+        model=compiled_path,
+        vk_path=vk_path,
+        pk_path=pk_path,
+        srs_path=srs_path,
+    )
     print(f"[{name}] WORKER: Setup Complete.")
 
 def prove_worker(name, features_json):

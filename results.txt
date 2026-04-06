@@ -1,0 +1,12 @@
+Loading pre-trained models...
+  [OK] Loaded best_model_dataset1.pkl
+  [OK] Loaded best_model_dataset2.pkl
+  [OK] Loaded best_model_dataset3.pkl
+  URL model:     dedicated
+  Website model: dedicated
+  Email model:   dedicated
+url: Legitimate (37.00%) -- http://test-phishing-site.xyz
+url: Legitimate (35.00%) -- https://www.google.com
+url: Legitimate (43.00%) -- http://secure-login-paypal-verify-account.xyz/confirm
+website: Legitimate (44.00%) -- <html><form action='http://evil.xyz'><input type='password'></form><sc
+website: Legitimate (37.00%) -- <html><h1>Welcome to Wikipedia</h1><p>Safe content</p></html>

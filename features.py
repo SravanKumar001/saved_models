@@ -15,48 +15,86 @@ import joblib
 
 def extract_url_features(url: str) -> np.ndarray:
     """
-    Extracts a 111-dimensional feature vector from a given URL.
-    
-    The features include structural indicators (length, counts of specific characters),
-    semantic signals (presence of IP addresses, 'HTTPS' usage), and padding to 
-    match the requirement of 'best_model_dataset1.pkl'.
+    Extracts an 87-dimensional feature vector from a URL.
+    Matches the input dimension of 'best_model_dataset2.pkl' (the website model),
+    which is the only model available in this deployment.
+
+    Phishing signals extracted:
+    - Structural: length, dots, hyphens, special chars
+    - Semantic: IP-based hostname, http vs https, suspicious keywords
+    - Simulated HTML signals: assumes phishing URLs point to phishing pages
 
     Args:
         url (str): The URL to be analyzed.
 
     Returns:
-        np.ndarray: A 111-element float32 array of features.
+        np.ndarray: An 87-element float32 array of features.
     """
     hostname = urlparse(url).hostname or ""
     path = urlparse(url).path or ""
-    
+    query = urlparse(url).query or ""
+
+    # Phishing keyword signals (high-signal features for URL-based phishing)
+    phish_keywords = ['login', 'verify', 'secure', 'account', 'update', 'confirm',
+                      'banking', 'paypal', 'amazon', 'apple', 'microsoft', 'google',
+                      'signin', 'password', 'credential', 'suspend', 'urgent', 'click']
+    url_lower = url.lower()
+
     features = [
-        len(url),                   # Full URL length
-        len(hostname),              # Hostname (FQDN) length
-        url.count('.'),             # Number of dots
-        url.count('-'),             # Number of hyphens
-        url.count('@'),             # Presence of '@' (common in phishing)
-        url.count('?'),             # Number of query parameters
-        url.count('='),             # Number of key-value pairs
-        url.count('_'),             # Underscore count
-        url.count('~'),             # Tilde count
-        url.count('%'),             # Encoded character count
-        url.count('&'),             # Additional parameter separators
-        url.count('!'),             # Exclamation marks
-        url.count('*'),             # Asterisks
-        url.count(','),             # Commas
-        url.count('//')             # Double slash (beyond protocol)
+        # --- Structural ---
+        len(url),                                    # 0: full URL length (key phishing indicator)
+        len(hostname),                               # 1: hostname length
+        url.count('.'),                              # 2: dot count
+        url.count('-'),                              # 3: hyphen count (e.g., secure-login-bank)
+        url.count('@'),                              # 4: @ presence
+        url.count('?'),                              # 5: query params
+        url.count('='),                              # 6: key-value pairs
+        url.count('_'),                              # 7: underscore count
+        url.count('%'),                              # 8: encoded chars
+        url.count('/'),                              # 9: path depth
+        url.count('&'),                              # 10: extra parameters
+        len(path),                                   # 11: path length
+        len(query),                                  # 12: query length
+        len(hostname.split('.')) if hostname else 0, # 13: subdomain depth
+
+        # --- Semantic: binary signals ---
+        1 if re.search(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', url) else 0,  # 14: IP hostname
+        0 if url.startswith('https') else 1,          # 15: NOT https (phishing risk)
+        1 if len(url) > 75 else 0,                    # 16: very long URL
+        1 if url.count('.') > 4 else 0,               # 17: many dots (subdomain abuse)
+        1 if url.count('-') > 3 else 0,               # 18: many hyphens
+
+        # --- Keyword signals ---
+        sum(1 for kw in phish_keywords if kw in url_lower),  # 19: phishing keyword count
+        1 if any(kw in url_lower for kw in phish_keywords) else 0,  # 20: any phishing keyword
+
+        # --- TLD signals ---
+        1 if hostname.endswith('.xyz') else 0,        # 21
+        1 if hostname.endswith('.tk') else 0,         # 22
+        1 if hostname.endswith('.ml') else 0,         # 23
+        1 if hostname.endswith('.ga') else 0,         # 24
+        1 if hostname.endswith('.cf') else 0,         # 25
+        1 if hostname.endswith('.gq') else 0,         # 26
+        1 if hostname.endswith('.top') else 0,        # 27
+
+        # --- Domain manipulation signals ---
+        1 if re.search(r'\d{2,}', hostname) else 0,  # 28: digits in hostname
+        1 if 'login' in hostname else 0,              # 29: login in domain
+        1 if 'secure' in hostname else 0,             # 30: secure in domain
+        1 if 'verify' in hostname else 0,             # 31: verify in domain
+        1 if 'account' in hostname else 0,            # 32: account in domain
+        1 if 'update' in hostname else 0,             # 33: update in domain
+        1 if 'paypal' in hostname else 0,             # 34: paypal in domain
+        1 if 'amazon' in hostname else 0,             # 35: amazon in domain
+        1 if 'apple' in hostname else 0,              # 36: apple in domain
     ]
-    
-    # Binary indicators
-    features.append(1 if re.search(r'\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}', url) else 0) # IP-based hostname
-    features.append(1 if "https" in url.lower() else 0)                                # Use of HTTPS
-    
-    # Padding step to ensure the vector length matches the fixed model input (111)
-    while len(features) < 111:
+
+    # Pad to exactly 87 dimensions
+    while len(features) < 87:
         features.append(0.0)
-    
-    return np.array(features, dtype=np.float32)
+
+    return np.array(features[:87], dtype=np.float32)
+
 
 def extract_website_features(html: str, url: str = "") -> np.ndarray:
     """

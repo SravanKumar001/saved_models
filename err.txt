@@ -1,0 +1,15 @@
+low scale values (<8) may impact precision
+Using 5 columns for range-check.
+
+thread '<unnamed>' (22764) panicked at src\execute.rs:75:55:
+called `Result::unwrap()` on an `Err` value: NotPresent
+stack backtrace:
+note: Some details are omitted, run with `RUST_BACKTRACE=full` for a verbose backtrace.
+Traceback (most recent call last):
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 165, in <module>
+    setup_worker(args.name, args.dim)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 121, in setup_worker
+    ezkl.setup(compiled_path, vk_path, pk_path, srs_path)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+pyo3_runtime.PanicException: called `Result::unwrap()` on an `Err` value: NotPresent

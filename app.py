@@ -65,6 +65,25 @@ def detect():
         # Generic error handling for robust API behavior
         return jsonify({"error": str(e), "status": "Failed"}), 400
 
+@app.route('/api/extract_local', methods=['POST'])
+def extract_local():
+    """
+    Simulates a Client-Side (Browser) feature extraction process.
+    In a fully distributed ZKP system, this extraction happens directly on
+    the user's device so raw data never traverses the network.
+    Returns the anonymous numerical vector representing the email content.
+    """
+    data = request.json
+    content = data.get('content')
+    try:
+        from features import extract_url_features
+        # Use our updated 87-dim URL heuristic parser for email texts
+        features = extract_url_features(content[:1000])
+        # Return as a JSON list
+        return jsonify({"features": features.tolist()})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 400
+
 @app.route('/api/setup_zkp', methods=['POST'])
 def setup_zkp():
     """
