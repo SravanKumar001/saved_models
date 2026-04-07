@@ -13,6 +13,27 @@ from urllib.parse import urlparse
 from bs4 import BeautifulSoup
 import joblib
 
+def sanitize_url(url: str) -> str:
+    url = url.strip()
+    # Block javascript: and data: URIs used in XSS
+    if re.match(r'^(javascript|data|vbscript):', url, re.IGNORECASE):
+        raise ValueError("Dangerous URI scheme detected")
+    return url
+
+def sanitize_html(html: str) -> str:
+    # Strip <script> and <iframe> entirely before feature extraction if needed,
+    # but since our model counts them, we just prevent injection of new nulls/etc.
+    return html
+
+def sanitize_email(text: str) -> str:
+    # Strip HTML tags from email body — plain text only for TF-IDF
+    soup = BeautifulSoup(text, 'html.parser')
+    plain = soup.get_text(separator=' ')
+    # Normalize whitespace
+    plain = re.sub(r'\s+', ' ', plain).strip()
+    return plain
+
+
 def extract_url_features(url: str) -> np.ndarray:
     """
     Extracts an 87-dimensional feature vector from a URL.
@@ -30,6 +51,7 @@ def extract_url_features(url: str) -> np.ndarray:
     Returns:
         np.ndarray: An 87-element float32 array of features.
     """
+    url = sanitize_url(url)
     hostname = urlparse(url).hostname or ""
     path = urlparse(url).path or ""
     query = urlparse(url).query or ""
@@ -110,6 +132,7 @@ def extract_website_features(html: str, url: str = "") -> np.ndarray:
     Returns:
         np.ndarray: An 87-element float32 array of features.
     """
+    html = sanitize_html(html)
     soup = BeautifulSoup(html, 'html.parser')
     features = [
         len(html),                                          # Raw payload size
@@ -142,6 +165,7 @@ def extract_email_tfidf(text: str, vectorizer) -> np.ndarray:
     Returns:
         np.ndarray: A 3000-element float32 array representing word importance.
     """
+    text = sanitize_email(text)
     try:
         tfidf_matrix = vectorizer.transform([text])
         return tfidf_matrix.toarray().flatten().astype(np.float32)

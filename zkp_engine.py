@@ -98,6 +98,28 @@ def commit(features: np.ndarray, salt: str = "G8_ZKP_2026") -> str:
     data = features.tobytes() + salt.encode()
     return hashlib.sha3_256(data).hexdigest()
 
+def dual_commit(raw_text: str, features: np.ndarray, salt: str = "G8_ZKP_2026") -> dict:
+    """
+    Generates TWO commitments:
+    1. raw_text_commitment: SHA3-256 of the original input text
+    2. feature_commitment: SHA3-256 of the extracted feature vector
+    
+    A third-party auditor can verify pipeline integrity by:
+    - Re-running TF-IDF on the raw text (using the same vectorizer)
+    - Confirming they get the same feature vector (matching feature_commitment)
+    - Confirming the proof was computed on those features
+    """
+    text_bytes = raw_text.encode('utf-8') + salt.encode()
+    raw_commitment = hashlib.sha3_256(text_bytes).hexdigest()
+    feature_commitment = commit(features, salt)
+    
+    return {
+        "raw_text_commitment": raw_commitment,
+        "feature_commitment": feature_commitment,
+        "salt_hint": salt  # In production, salt should be random & kept private
+    }
+
+
 class ModelZKP:
     """
     Manages the lifecycle of a Zero-Knowledge Proof circuit for a specific model.

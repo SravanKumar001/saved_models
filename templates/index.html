@@ -380,11 +380,20 @@
             </div>
 
             <div style="margin-top:3rem; padding-top: 2rem; border-top: 1px solid var(--border);">
-                <h3 style="font-size:0.85rem; margin-bottom:1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim)">Verifiable Witness Commitment</h3>
-                <div class="commitment-card" id="res-commitment">
-                    f6a8b...9c2d1
+                <h3 style="font-size:0.85rem; margin-bottom:1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim)">Verifiable Pipeline Commitments</h3>
+                
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <div class="commitment-card" id="res-commitment-raw" style="border-left: 3px solid #ff7b72;">
+                        NOT_GENERATED
+                    </div>
+                    <div class="commitment-card" id="res-commitment" style="border-left: 3px solid var(--accent);">
+                        NOT_GENERATED
+                    </div>
                 </div>
-                <p style="margin-top: 1rem; font-size:0.8rem; color: var(--text-dim); line-height: 1.5;">This commitment is a cryptographic link between the input features and the generated ZKP. Any alteration to the input data will result in a validation failure.</p>
+
+                <p style="margin-top: 1.5rem; font-size:0.8rem; color: var(--text-dim); line-height: 1.5;">
+                    <strong>True Auditability:</strong> The top hash commits to the exact raw text input. The bottom hash commits to the anonymized feature vector. Third parties can re-run the extraction locally to verify mathematical integrity.
+                </p>
             </div>
         </div>
 
@@ -507,7 +516,15 @@
                 bar.style.boxShadow = isPhish ? '0 0 15px var(--phishing-glow)' : '0 0 15px var(--legit-glow)';
             }, 50);
 
-            document.getElementById('res-commitment').innerText = data.commitment || "NOT_GENERATED";
+            if (typeof data.commitment === 'object') {
+                document.getElementById('res-commitment-raw').style.display = 'block';
+                document.getElementById('res-commitment-raw').innerText = data.commitment.raw_text_commitment || "NOT_GENERATED";
+                document.getElementById('res-commitment').innerText = data.commitment.feature_commitment || "NOT_GENERATED";
+            } else {
+                // Backward compatibility if just a string is returned
+                document.getElementById('res-commitment-raw').style.display = 'none';
+                document.getElementById('res-commitment').innerText = data.commitment || "NOT_GENERATED";
+            }
         }
 
         async function triggerSetup() {

@@ -6,13 +6,25 @@ This bypasses the 'no running event loop' error when calling EZKL from Flask thr
 import os
 import sys
 import json
+import asyncio
 import argparse
 import traceback
+import asyncio
 import numpy as np
 import torch
 import torch.nn as nn
 import ezkl
 import urllib.request
+
+def _run(coro):
+    """Run an async coroutine safely regardless of whether an event loop exists."""
+    try:
+        loop = asyncio.get_event_loop()
+        if loop.is_closed():
+            raise RuntimeError("closed")
+        return loop.run_until_complete(coro)
+    except (RuntimeError, AttributeError):
+        return asyncio.run(coro)
 
 # FIX: ezkl unwrap("HOME") bug on Windows
 if "HOME" not in os.environ:
@@ -73,6 +85,9 @@ def _create_onnx_manually(in_dim: int, model_path: str):
     onnx.save(model, model_path)
 
 def setup_worker(name, in_dim):
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    
     import shutil
     import ssl
     # ULTRA-STABILITY: Bypass local certificate verification to ensure SRS download on restricted networks
@@ -131,6 +146,9 @@ def setup_worker(name, in_dim):
     print(f"[{name}] WORKER: Setup Complete.")
 
 def prove_worker(name, features_json):
+    loop = asyncio.new_event_loop()
+    asyncio.set_event_loop(loop)
+    
     work_dir = os.path.join("zkp_artefacts", name)
     compiled_path = os.path.join(work_dir, "compiled.ezkl")
     settings_path = os.path.join(work_dir, "settings.json")
@@ -154,9 +172,8 @@ def prove_worker(name, features_json):
     print(f"[{name}] Witnessing...")
     ezkl.gen_witness(input_path, compiled_path, witness_path)
     
-    # 8. Prove (Compact SNARK)
+    # 8. Prove 
     proof_path = os.path.join(work_dir, "proof.json")
-    # signature: prove(witness, compiled, pk, proof, srs, "single")
     print(f"[{name}] Generating SNARK Proof (Logrows 12)...")
     ezkl.prove(witness_path, compiled_path, pk_path, proof_path, srs_path, "single")
     print(f"[{name}] WORKER: Proving Complete.")

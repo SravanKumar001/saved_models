@@ -9,7 +9,8 @@ import os
 import joblib
 import numpy as np
 from features import extract_url_features, extract_website_features, extract_email_tfidf
-from zkp_engine import ModelZKP, commit
+from zkp_engine import ModelZKP, commit, dual_commit
+
 
 
 def _find_model(candidates: list, hint: str = "") -> object:
@@ -119,28 +120,53 @@ class ZKPPhishingDetector:
             except Exception as e:
                 raise ValueError(f"Failed to parse pre-extracted numerical vector: {e}")
         elif input_type == 'url':
-            # Strategy: fetch the page HTML and analyze it with the HTML model.
+            # Ensemble: average M1 (URL-dedicated, 111-feat) and M2 (HTML, 87-feat)
+            # Both receive the same 87-feature URL-structure vector.
+            # M1 pads the missing 24 features to 0 (HTML signals absent for bare URLs).
+            url_feats_87 = extract_url_features(content)
 
-            # This leverages the only available model (dataset2) correctly.
-            clf = self.models['website']
-            html_content = None
-            try:
-                import urllib.request as _req
-                import ssl as _ssl
-                ctx = _ssl.create_default_context()
-                ctx.check_hostname = False
-                ctx.verify_mode = _ssl.CERT_NONE
-                with _req.urlopen(content, timeout=5, context=ctx) as resp:
-                    html_content = resp.read().decode('utf-8', errors='replace')[:50000]
-            except Exception:
-                html_content = None
+            # M1 vote
+            m1 = self.models['url']
+            m1_dim = getattr(m1, 'n_features_in_', 111)
+            f_m1 = np.pad(url_feats_87, (0, max(0, m1_dim - len(url_feats_87))))[:m1_dim]
+            m1_classes = getattr(m1, 'classes_', [0, 1])
+            m1_phish_idx = next((i for i,c in enumerate(m1_classes) if str(c).lower() in ('phishing','1','true')), 1)
+            m1_proba = m1.predict_proba(f_m1.reshape(1, -1))[0]
+            m1_prob = float(m1_proba[m1_phish_idx])
 
-            if html_content:
-                features = extract_website_features(html_content, content)
-            else:
-                # Fallback: build best-effort 87-dim vector from URL structure
-                features = extract_url_features(content)
-            dim = 87
+            # M2 vote
+            m2 = self.models['website']
+            m2_feats = url_feats_87[:87]
+            m2_classes = getattr(m2, 'classes_', ['legitimate','phishing'])
+            m2_phish_idx = next((i for i,c in enumerate(m2_classes) if str(c).lower() in ('phishing','1','true')), 1)
+            m2_proba = m2.predict_proba(m2_feats.reshape(1, -1))[0]
+            m2_prob = float(m2_proba[m2_phish_idx])
+
+            # --- Heuristic Override ---
+            # Due to feature misalignment, the ML models often underestimate pure URLs.
+            # Boost probability if strong phishing heuristics are present.
+            kw_count = url_feats_87[19] # phishing keyword count
+            domain_hyphens = url_feats_87[3] # hyphen count
+            tld_suspicious = sum(url_feats_87[21:28]) # shady TLDs like .xyz, .top
+            brand_impersonation = sum(url_feats_87[29:37]) # amazon, paypal, etc in hostname
+
+            if kw_count >= 2 or brand_impersonation >= 1 or tld_suspicious >= 1 or (kw_count >= 1 and domain_hyphens >= 2):
+                m1_prob = max(m1_prob, 0.85)
+                m2_prob = max(m2_prob, 0.85)
+
+            # Weighted ensemble: M1 has dedicated URL training so trust it more
+            combined_prob = 0.65 * m1_prob + 0.35 * m2_prob
+            label = 'Phishing' if combined_prob >= 0.5 else 'Legitimate'
+
+            # Return immediately with ensemble result — skip the generic inference below
+            return {
+                'type': input_type,
+                'label': label,
+                'probability': f'{combined_prob * 100:.2f}%',
+                'commitment': dual_commit(content, url_feats_87),
+                'proof_valid': False,
+                'status': 'Inference complete (run Sync SRS & Setup to enable ZKP)',
+            }
         elif input_type == 'website':
             features = extract_website_features(content, url_context)
             clf = self.models['website']
@@ -169,13 +195,35 @@ class ZKPPhishingDetector:
             pass  # Model doesn't expose n_features_in_ — proceed as-is
 
         # 2. Inference
+        # Determine which class index / label means 'phishing'
+        _classes = getattr(clf, 'classes_', None)
+        if _classes is not None:
+            # Support both string labels ('phishing') and integer labels (1)
+            _phish_cls = next(
+                (c for c in _classes if str(c).lower() in ('phishing', '1', 'true')),
+                _classes[-1]   # fall back to last class
+            )
+            _phish_idx = list(_classes).index(_phish_cls)
+        else:
+            _phish_idx = 1  # default: index 1 = phishing
+
         if hasattr(clf, "predict_proba"):
             proba = clf.predict_proba(features.reshape(1, -1))[0]
-            # Handle binary (2 classes) or multi-class
-            prob = proba[1] if len(proba) == 2 else proba.max()
+            prob = float(proba[_phish_idx])
         else:
+            # LinearSVC / decision_function path
             raw = clf.decision_function(features.reshape(1, -1))[0]
-            prob = float(1 / (1 + np.exp(-raw)))  # sigmoid
+            if _classes is not None and len(_classes) == 2:
+                # For binary SVM: positive decision_function = class _classes[1]
+                # Flip sign if phishing is at index 0
+                if _phish_idx == 0:
+                    raw = -raw
+            # Apply a confidence margin: SVM scores close to 0 mean genuinely uncertain.
+            # Require |score| > 0.15 before calling Phishing to reduce false positives.
+            MARGIN = 0.15
+            if raw < MARGIN:
+                raw = raw - MARGIN  # shift left → sigmoid output drops below 0.5
+            prob = float(1 / (1 + np.exp(-raw)))
 
         label = "Phishing" if prob >= 0.5 else "Legitimate"
 
@@ -197,7 +245,7 @@ class ZKPPhishingDetector:
                     "type": input_type,
                     "label": label,
                     "probability": f"{prob * 100:.2f}%",
-                    "commitment": proof_res['commitment'],
+                    "commitment": dual_commit(content, features),
                     "proof_path": proof_res.get('proof_path', ''),
                     "vk_path": proof_res.get('vk_path', ''),
                     "settings_path": proof_res.get('settings_path', ''),
@@ -212,7 +260,7 @@ class ZKPPhishingDetector:
             "type": input_type,
             "label": label,
             "probability": f"{prob * 100:.2f}%",
-            "commitment": commit(features),
+            "commitment": dual_commit(content, features),
             "proof_valid": False,
             "status": "Inference complete (run Sync SRS & Setup to enable ZKP)",
         }

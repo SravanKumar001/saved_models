@@ -1,0 +1,13 @@
+Loading pre-trained models...
+  [OK] Loaded best_model_dataset1.pkl
+  [OK] Loaded best_model_dataset2.pkl
+  [OK] Loaded best_model_dataset3.pkl
+  URL model:     dedicated
+  Website model: dedicated
+  Email model:   dedicated
+
+--- Testing URL: http://login-amazon-security-check.com ---
+Features extracted: [38.0, 31.0, 1.0, 3.0, 0.0, 0.0, 0.0, 0.0, 0.0, 2.0, 0.0, 0.0, 0.0, 2.0, 0.0, 1.0, 0.0, 0.0, 0.0, 2.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+M1 proba: [0.63 0.37], classes: [0 1]
+M2 proba: [0.46 0.54], classes: ['legitimate' 'phishing']
+Final Result: {'type': 'url', 'label': 'Legitimate', 'probability': '42.95%', 'commitment': {'raw_text_commitment': 'ec2f8c0fc8fc89b4896c1e70168dd3441cd8c9e874b7910c17ad08114d26ef06', 'feature_commitment': '2fc192aa38911ad6175a81e291e0b8f1dde886a7ee89108ef6ef79a004ae9fa1', 'salt_hint': 'G8_ZKP_2026'}, 'proof_valid': False, 'status': 'Inference complete (run Sync SRS & Setup to enable ZKP)'}

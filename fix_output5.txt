@@ -1,0 +1,82 @@
+﻿Loading pre-trained models...
+  [OK] Loaded best_model_dataset1.pkl
+  [OK] Loaded best_model_dataset2.pkl
+  [OK] Loaded best_model_dataset3.pkl
+  URL model:     dedicated
+  Website model: dedicated
+  Email model:   dedicated
+
+  Wikipedia (legit): Legitimate (39.60%)
+  Phishing URL: Legitimate (43.30%)
+[email] Offloading Proof Generation to isolated worker process...
+[email] Isolated Proof Failed: Traceback (most recent call last):
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 193, in <module>
+
+    prove_worker(args.name, args.data)
+
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 173, in prove_worker
+
+    ezkl.gen_witness(input_path, compiled_path, witness_path)
+
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+RuntimeError: no running event loop
+
+
+ZKP prove error: Worker process failed: Traceback (most recent call last):
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 193, in <module>
+
+    prove_worker(args.name, args.data)
+
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 173, in prove_worker
+
+    ezkl.gen_witness(input_path, compiled_path, witness_path)
+
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+RuntimeError: no running event loop
+
+
+  Legit email (Sravan): Legitimate (49.99%)
+[email] Offloading Proof Generation to isolated worker process...
+[email] Isolated Proof Failed: Traceback (most recent call last):
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 193, in <module>
+
+    prove_worker(args.name, args.data)
+
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 173, in prove_worker
+
+    ezkl.gen_witness(input_path, compiled_path, witness_path)
+
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+RuntimeError: no running event loop
+
+
+ZKP prove error: Worker process failed: Traceback (most recent call last):
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 193, in <module>
+
+    prove_worker(args.name, args.data)
+
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+
+  File "C:\Users\zaara\Desktop\Cyber\zkp_worker.py", line 173, in prove_worker
+
+    ezkl.gen_witness(input_path, compiled_path, witness_path)
+
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+RuntimeError: no running event loop
+
+
+  Phishing email: Phishing (55.53%)
