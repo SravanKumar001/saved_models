@@ -1,5 +1,5 @@
 # 🛡️ ZKP-Based Verifiable Phishing Detection System
-**Advanced Security Research · Group 8 · SRM University AP**
+
 
 ---
 
@@ -59,6 +59,3 @@ On the dashboard, click **"Sync Global SRS & Setup"**. This will:
 | Traditional Inference | 8.4 ms |
 | ZKP Proving (on CPU) | 3-5 minutes |
 
----
-© 2026 Group 8 · SRM University AP
-*Supported by Project-Based Learning Initiative*
